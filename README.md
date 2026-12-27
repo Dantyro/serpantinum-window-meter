@@ -1,6 +1,6 @@
 # Window Meter
 
-Window Meter shows CPU usage, resident memory and process count for the currently focused Hyprland window and its child processes. Its themed, draggable and resizable panel includes a live CPU graph. Open or close it from the Serpantinum bar, or use an optional Hyprland shortcut.
+Window Meter shows CPU usage, resident memory and process count for the currently focused Hyprland window and its child processes. Its translucent, blurred glass panel is draggable and resizable, with a live CPU graph. Open or close it from the Serpantinum bar, or use an optional Hyprland shortcut.
 
 ## Install
 

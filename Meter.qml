@@ -106,7 +106,7 @@ PluginWindow {
 
         PluginCard {
             anchors.fill: parent
-            baseColor: plugin.theme.base
+            baseColor: Qt.alpha(plugin.theme.base, 0.62)
         }
 
         Column {
