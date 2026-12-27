@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "dantyro.window-meter",
+  "name": "Window Meter",
+  "version": "1.0.0",
+  "description": "Shows CPU and memory usage for the focused Hyprland window.",
+  "api": 1,
+  "authors": ["Dantyro"],
+  "license": "MIT",
+  "serpantinum": ">=2.8.0",
+  "tags": ["system", "monitor"],
+  "contributes": {
+    "windows": [{"id": "meter", "file": "Meter.qml"}]
+  }
+}
