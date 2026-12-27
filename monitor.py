@@ -12,17 +12,20 @@ PAGE_SIZE = int(os.sysconf("SC_PAGE_SIZE"))
 
 def process_tree(root_pid):
     processes = {}
+    children = {}
     for entry in Path("/proc").iterdir():
         if not entry.name.isdigit():
             continue
         try:
             fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+            pid = int(entry.name)
+            parent = int(fields[1])
             processes[int(entry.name)] = {
-                "parent": int(fields[1]),
                 "ticks": int(fields[11]) + int(fields[12]),
                 "rss": max(0, int(fields[21])) * PAGE_SIZE,
                 "start": int(fields[19]),
             }
+            children.setdefault(parent, []).append(pid)
         except (OSError, ValueError, IndexError):
             continue
 
@@ -33,7 +36,7 @@ def process_tree(root_pid):
         if pid in selected or pid not in processes:
             continue
         selected[pid] = processes[pid]
-        pending.extend(child for child, info in processes.items() if info["parent"] == pid)
+        pending.extend(children.get(pid, ()))
 
     return [
         {"pid": pid, "ticks": info["ticks"], "rss": info["rss"], "start": info["start"]}

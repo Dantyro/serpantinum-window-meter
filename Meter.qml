@@ -28,6 +28,13 @@ PluginWindow {
 
     function t(key, fallback) { return plugin.t(key, fallback); }
 
+    function formatMemory(mib) {
+        if (mib === undefined || mib === null) return "—";
+        if (mib < 1000) return mib + " MiB";
+        var gb = Math.round(mib / 100) / 10;
+        return (gb % 1 === 0 ? gb.toFixed(0) : gb.toFixed(1)) + " GB";
+    }
+
     function saveGeometry() {
         plugin.setSetting("zoom", root.zoom);
         plugin.setSetting("panelX", root.panelX);
@@ -112,7 +119,7 @@ PluginWindow {
 
     Timer {
         id: sampleTimer
-        interval: 1000
+        interval: 750
         repeat: true
         running: true
         onTriggered: root.collectSample()
@@ -212,30 +219,55 @@ PluginWindow {
                 id: metrics
                 width: parent.width
                 spacing: plugin.s(8)
-                Repeater {
-                    model: [
-                        { label: root.t("cpu", "CPU"), value: root.reading.cpu === undefined || root.reading.cpu === null ? "—" : root.reading.cpu + "%" },
-                        { label: root.t("ram", "RAM"), value: root.reading.ram === undefined ? "—" : root.reading.ram + " MiB" },
-                        { label: root.t("processes", "Processes"), value: root.reading.processes === undefined ? "—" : root.reading.processes }
-                    ]
-                    delegate: Column {
-                        id: metric
-                        required property var modelData
-                        width: (metrics.width - 2 * metrics.spacing) / 3
-                        spacing: plugin.s(2)
-                        PluginText {
-                            width: parent.width
-                            text: metric.modelData.label
-                            horizontalAlignment: Text.AlignHCenter
-                            font.pixelSize: plugin.s(10)
-                        }
-                        PluginText {
-                            width: parent.width
-                            text: metric.modelData.value
-                            horizontalAlignment: Text.AlignHCenter
-                            font.pixelSize: plugin.s(14)
-                            font.bold: true
-                        }
+                Column {
+                    width: (metrics.width - 2 * metrics.spacing) / 3
+                    spacing: plugin.s(2)
+                    PluginText {
+                        width: parent.width
+                        text: root.t("cpu", "CPU")
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: plugin.s(10)
+                    }
+                    PluginText {
+                        width: parent.width
+                        text: root.reading.cpu === undefined || root.reading.cpu === null ? "—" : root.reading.cpu + "%"
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: plugin.s(14)
+                        font.bold: true
+                    }
+                }
+                Column {
+                    width: (metrics.width - 2 * metrics.spacing) / 3
+                    spacing: plugin.s(2)
+                    PluginText {
+                        width: parent.width
+                        text: root.t("ram", "RAM")
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: plugin.s(10)
+                    }
+                    PluginText {
+                        width: parent.width
+                        text: root.formatMemory(root.reading.ram)
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: plugin.s(14)
+                        font.bold: true
+                    }
+                }
+                Column {
+                    width: (metrics.width - 2 * metrics.spacing) / 3
+                    spacing: plugin.s(2)
+                    PluginText {
+                        width: parent.width
+                        text: root.t("processes", "Processes")
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: plugin.s(10)
+                    }
+                    PluginText {
+                        width: parent.width
+                        text: root.reading.processes === undefined ? "—" : root.reading.processes
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: plugin.s(14)
+                        font.bold: true
                     }
                 }
             }
@@ -262,6 +294,9 @@ PluginWindow {
                             anchors.bottom: parent.bottom
                             radius: plugin.s(2)
                             color: plugin.theme.mauve
+                            Behavior on height {
+                                NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+                            }
                         }
                     }
                 }

@@ -55,9 +55,11 @@ If your Hyprland setup uses a different Lua bindings file, add the same `hl.bind
 Linux, Hyprland, Python 3 and Serpantinum 2.8 or newer. The helper uses `hyprctl` to find the focused window and reads process data from `/proc` once per second while the panel is open.
 
 - CPU is a percentage of one core, so it can exceed 100%.
-- RAM is summed RSS in MiB. Shared pages may be counted more than once.
+- RAM is summed RSS, shown in MiB below 1000 MiB and in GB from 1000 MiB. Shared pages may be counted more than once.
 - Process count includes the window PID and its descendants.
 - GPU usage is not reported.
+
+Version 1.2.1 refreshes the sample every 750 ms, animates graph changes and scans process relationships in one pass for a smoother panel.
 
 ## Local development
 

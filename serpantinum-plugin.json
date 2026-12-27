@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "dantyro.window-meter",
   "name": "Window Meter",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Monitor CPU, memory and process count for the focused Hyprland window in a themed, resizable panel.",
   "api": 1,
   "authors": [
