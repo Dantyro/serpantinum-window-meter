@@ -2,6 +2,8 @@
   "title": "Window Meter",
   "barTooltip": "Window Meter · click to toggle",
   "helperError": "Could not run the Python monitor helper.",
+  "permissionError": "Allow Window Meter to run programs in plugin permissions.",
+  "noWindow": "No focused window",
   "unavailable": "Window unavailable",
   "loading": "Measuring…",
   "cpu": "CPU",

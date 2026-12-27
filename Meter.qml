@@ -1,18 +1,20 @@
 import QtQuick
-import QtQuick.Window
 import Quickshell
 import qs.sdk
 
 PluginWindow {
     id: root
 
-    implicitWidth: Screen.width
-    implicitHeight: Screen.height
-    anchors { top: true; left: true }
-    margins { top: 0; left: 0 }
+    anchors { top: true; right: true; bottom: true; left: true }
+    margins { top: 0; right: 0; bottom: 0; left: 0 }
     keyboardFocus: false
     layer: "overlay"
-    mask: Region { item: panel }
+    mask: Region {
+        x: panel.x
+        y: panel.y
+        width: panel.width * root.zoom
+        height: panel.height * root.zoom
+    }
 
     property real zoom: Number(plugin.setting("zoom", 1.0))
     property real panelX: Number(plugin.setting("panelX", plugin.s(22)))
@@ -23,8 +25,26 @@ PluginWindow {
     property int previousPid: 0
     property bool sampleBusy: false
     property bool helperFailureNotified: false
+    property bool geometryWasClamped: false
 
     function t(key, fallback) { return plugin.t(key, fallback); }
+
+    function clampPanel() {
+        if (root.width <= 0 || root.height <= 0 || panel.width <= 0 || panel.height <= 0) return;
+        var oldX = root.panelX;
+        var oldY = root.panelY;
+        var oldZoom = root.zoom;
+        var margin = plugin.s(8);
+        var topMargin = margin;
+        var maxZoom = Math.min(1.6,
+            (root.width - 2 * margin) / panel.width,
+            (root.height - topMargin - margin) / panel.height);
+        root.zoom = Math.max(0.7, Math.min(root.zoom, maxZoom));
+        root.panelX = Math.max(margin, Math.min(root.width - panel.width * root.zoom - margin, root.panelX));
+        root.panelY = Math.max(topMargin, Math.min(root.height - panel.height * root.zoom - margin, root.panelY));
+        if (oldX !== root.panelX || oldY !== root.panelY || oldZoom !== root.zoom)
+            root.geometryWasClamped = true;
+    }
 
     function saveGeometry() {
         plugin.setSetting("zoom", root.zoom);
@@ -35,10 +55,10 @@ PluginWindow {
     function collectSample() {
         if (sampleBusy) return;
         sampleBusy = true;
-        plugin.exec(["python3", plugin.path + "/monitor.py", "sample"], function(exitCode, stdout, stderr) {
+        var started = plugin.exec(["python3", plugin.path + "/monitor.py", "sample"], function(exitCode, stdout, stderr) {
             root.sampleBusy = false;
             if (exitCode !== 0) {
-                root.reading = { error: true };
+                root.reading = { helperError: true };
                 if (!root.helperFailureNotified) {
                     plugin.notify(root.t("helperError", "Could not run the Python monitor helper."));
                     root.helperFailureNotified = true;
@@ -48,8 +68,17 @@ PluginWindow {
             root.helperFailureNotified = false;
             try {
                 var next = JSON.parse(String(stdout));
+                if (next.noWindow) {
+                    root.reading = { noWindow: true };
+                    root.previousProcesses = ({});
+                    root.previousAt = 0;
+                    root.previousPid = 0;
+                    root.history = [];
+                    return;
+                }
                 var now = Date.now() / 1000;
                 var sameWindow = root.previousPid === next.pid;
+                if (!sameWindow) root.history = [];
                 var elapsed = sameWindow ? now - root.previousAt : 0;
                 var ticks = 0;
                 var current = ({});
@@ -76,16 +105,35 @@ PluginWindow {
                 if (cpu !== null)
                     root.history = root.history.concat([cpu]).slice(-30);
             } catch (e) {
-                root.reading = { error: true };
+                root.reading = { helperError: true };
                 plugin.log.error("Could not read Window Meter sample: " + e);
             }
         });
+        if (started === false) {
+            root.sampleBusy = false;
+            root.reading = { permissionError: true };
+            root.previousProcesses = ({});
+            root.previousAt = 0;
+            root.previousPid = 0;
+            root.history = [];
+            if (!root.helperFailureNotified) {
+                plugin.notify(root.t("permissionError", "Allow Window Meter to run programs in plugin permissions."));
+                root.helperFailureNotified = true;
+            }
+        }
     }
 
     property var history: []
 
-    Component.onCompleted: collectSample()
+    Component.onCompleted: {
+        clampPanel();
+        if (geometryWasClamped) saveGeometry();
+        collectSample();
+    }
     Component.onDestruction: sampleTimer.stop()
+    onWidthChanged: clampPanel()
+    onHeightChanged: clampPanel()
+    onZoomChanged: clampPanel()
 
     Timer {
         id: sampleTimer
@@ -106,7 +154,7 @@ PluginWindow {
 
         PluginCard {
             anchors.fill: parent
-            baseColor: Qt.alpha(plugin.theme.base, 0.32)
+            baseColor: plugin.theme.base
         }
 
         Column {
@@ -134,44 +182,50 @@ PluginWindow {
                         if (!pressed) return;
                         var panelWidth = panel.width * root.zoom;
                         var panelHeight = panel.height * root.zoom;
-                        root.panelX = Math.max(plugin.s(8), Math.min(Screen.width - panelWidth - plugin.s(8),
+                        root.panelX = Math.max(plugin.s(8), Math.min(root.width - panelWidth - plugin.s(8),
                             root.panelX + mouse.x - grabX));
-                        root.panelY = Math.max(plugin.s(8), Math.min(Screen.height - panelHeight - plugin.s(8),
+                        root.panelY = Math.max(plugin.s(8), Math.min(root.height - panelHeight - plugin.s(8),
                             root.panelY + mouse.y - grabY));
                     }
                     onReleased: root.saveGeometry()
                 }
 
-                PluginText {
+                PluginIcon {
+                    id: titleIcon
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "󰍛  " + root.t("title", "Window Meter")
+                    text: "󰖯"
+                    color: plugin.theme.text
+                    font.pixelSize: plugin.s(17)
+                }
+
+                PluginText {
+                    anchors.left: titleIcon.right
+                    anchors.leftMargin: plugin.s(7)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.t("title", "Window Meter")
                     font.pixelSize: plugin.s(16)
                     font.bold: true
                 }
 
-                PluginText {
-                    id: closeButton
+                PluginIconButton {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: plugin.s(28)
-                    text: "×"
-                    horizontalAlignment: Text.AlignHCenter
-                    font.pixelSize: plugin.s(21)
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: plugin.exec(["serpantinum", "plugin", "window", "dantyro.window-meter", "meter", "close"], function(exitCode, stdout, stderr) {
-                            if (exitCode !== 0) plugin.log.error("Could not close Window Meter: " + stderr);
-                        })
-                    }
+                    size: plugin.s(28)
+                    iconFontSize: plugin.s(15)
+                    icon: "󰅖"
+                    onClicked: root.close()
                 }
             }
 
             PluginText {
+                id: windowName
                 width: parent.width
-                text: root.reading.error ? root.t("unavailable", "Window unavailable") :
-                      (root.reading.name || root.t("loading", "Measuring…"))
+                height: plugin.s(18)
+                text: root.reading.permissionError ? root.t("permissionError", "Allow Window Meter to run programs in plugin permissions.") :
+                      (root.reading.helperError ? root.t("unavailable", "Window unavailable") :
+                      (root.reading.noWindow ? root.t("noWindow", "No focused window") :
+                      (root.reading.name || root.t("loading", "Measuring…"))))
                 font.pixelSize: plugin.s(13)
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
@@ -212,7 +266,7 @@ PluginWindow {
             Item {
                 id: chart
                 width: parent.width
-                height: plugin.s(43)
+                height: Math.max(plugin.s(43), parent.height - header.height - windowName.height - metrics.height - 3 * parent.spacing)
                 readonly property real scaleMax: {
                     var peak = 100;
                     for (var i = 0; i < root.history.length; ++i) peak = Math.max(peak, root.history[i]);

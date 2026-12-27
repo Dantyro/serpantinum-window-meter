@@ -1,6 +1,6 @@
 # Window Meter
 
-Window Meter shows CPU usage, resident memory and process count for the currently focused Hyprland window and its child processes. Its translucent, blurred glass panel is draggable and resizable, with a live CPU graph. Open or close it from the Serpantinum bar, or use an optional Hyprland shortcut.
+Window Meter shows CPU usage, resident memory and process count for the currently focused Hyprland window and its child processes. Its themed, draggable and resizable panel includes a live CPU graph. Open or close it from the Serpantinum bar, or use an optional Hyprland shortcut.
 
 ## Install
 
@@ -18,7 +18,7 @@ serpantinum plugin install Dantyro/serpantinum-window-meter
 
 ## Bar button
 
-After installing, allow the plugin's **Run programs** (`exec`) permission. Open **Settings → Bar → General** and add **Window Meter** to the bar. Click its icon to open or close the panel. Sampling runs only while the panel is open and stops with it. The helper registers the named Hyprland blur rule when the panel opens.
+After installing, allow the plugin's **Run programs** (`exec`) permission. Open **Settings → Bar → General** and add **Window Meter** to the bar. Click its icon to open or close the panel. Sampling runs only while the panel is open and stops with it.
 
 ## Optional Super + I shortcut
 

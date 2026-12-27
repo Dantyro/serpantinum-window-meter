@@ -44,15 +44,26 @@ def process_tree(root_pid):
 def sample():
     try:
         raw = subprocess.check_output(["hyprctl", "activewindow", "-j"], timeout=3, text=True)
+        if not raw.strip():
+            print(json.dumps({"noWindow": True}))
+            return 0
         window = json.loads(raw)
+        if not isinstance(window, dict):
+            print(json.dumps({"noWindow": True}))
+            return 0
         pid = int(window.get("pid", 0))
         if pid <= 0:
-            raise ValueError("No focused Hyprland window")
+            print(json.dumps({"noWindow": True}))
+            return 0
+        processes = process_tree(pid)
+        if not processes:
+            print(json.dumps({"noWindow": True}))
+            return 0
         result = {
             "pid": pid,
             "name": window.get("class") or window.get("initialClass") or "Unknown",
             "ticksPerSecond": TICKS_PER_SECOND,
-            "processes": process_tree(pid),
+            "processes": processes,
         }
         print(json.dumps(result, separators=(",", ":")))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -62,13 +73,6 @@ def sample():
 
 
 def toggle_window():
-    # Register a named runtime layer rule so blur works without editing user config.
-    subprocess.run([
-        "hyprctl", "eval",
-        'hl.layer_rule({ name = "dantyro.window-meter.blur", '
-        'match = { namespace = "^serpantinum-plugin-dantyro[.]window-meter$" }, '
-        'blur = true, ignore_alpha = 0.01 })',
-    ], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return subprocess.run([
         "serpantinum", "plugin", "window", "dantyro.window-meter", "meter", "toggle"
     ], check=False).returncode
