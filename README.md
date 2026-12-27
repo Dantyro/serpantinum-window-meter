@@ -28,6 +28,8 @@ The recommended shortcut is `Super + I`. After installing the plugin, use the co
 
 ~~~sh
 BIND_FILE="$HOME/.config/hypr/custom/binds-user.lua"
+mkdir -p "$(dirname "$BIND_FILE")"
+touch "$BIND_FILE"
 if ! grep -qF 'description = "Window Meter"' "$BIND_FILE"; then
   printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$BIND_FILE"
 fi
@@ -38,6 +40,8 @@ hyprctl reload
 
 ~~~fish
 set bind_file "$HOME/.config/hypr/custom/binds-user.lua"
+mkdir -p (dirname "$bind_file")
+touch "$bind_file"
 if not grep -qF 'description = "Window Meter"' "$bind_file"
     printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$bind_file"
 end
