@@ -22,13 +22,17 @@ Linux, Hyprland (`hyprctl`), Python 3 and Serpantinum 2.8 or newer. The helper s
 
 ## Shortcut
 
-The recommended shortcut is `Super + I`. Serpantinum plugins cannot register global Hyprland shortcuts automatically, so add this line to your Hyprland Lua bindings after installing the plugin:
+The recommended shortcut is `Super + I`. After installing the plugin, run this in a terminal to add the binding to Serpantinum's `binds-user.lua` and reload Hyprland:
 
-~~~lua
-hl.bind("SUPER + I", hl.dsp.exec_cmd("python3 ~/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })
+~~~sh
+BIND_FILE="$HOME/.config/hypr/custom/binds-user.lua"
+if ! grep -qF 'description = "Window Meter"' "$BIND_FILE"; then
+  printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$BIND_FILE"
+fi
+hyprctl reload
 ~~~
 
-Pressing it again closes the panel. The helper stops sampling and keeps its data in the user runtime directory.
+If your Hyprland setup uses another Lua bindings file, add the generated `hl.bind(...)` line there instead. Pressing `Super + I` again closes the panel. The helper stops sampling and keeps its data in the user runtime directory.
 
 ## Local development
 
