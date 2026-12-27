@@ -4,9 +4,9 @@ import qs.sdk
 BarFace {
     id: root
 
-    tooltip: "Window Meter · click to toggle"
-    onClicked: plugin.exec(["python3", plugin.path + "/monitor.py"], function(exitCode, stdout, stderr) {
-        if (exitCode !== 0) plugin.log.error("Could not start Window Meter: " + stderr);
+    tooltip: plugin.t("barTooltip", "Window Meter · click to toggle")
+    onClicked: plugin.exec(["python3", plugin.path + "/monitor.py", "toggle"], function(exitCode, stdout, stderr) {
+        if (exitCode !== 0) plugin.notify(plugin.t("helperError", "Could not run the Python monitor helper."));
     })
 
     PluginIcon {

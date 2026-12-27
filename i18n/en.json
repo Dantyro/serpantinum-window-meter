@@ -1,0 +1,10 @@
+{
+  "title": "Window Meter",
+  "barTooltip": "Window Meter · click to toggle",
+  "helperError": "Could not run the Python monitor helper.",
+  "unavailable": "Window unavailable",
+  "loading": "Measuring…",
+  "cpu": "CPU",
+  "ram": "RAM",
+  "processes": "Processes"
+}

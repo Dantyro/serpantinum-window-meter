@@ -3,7 +3,7 @@
   "id": "dantyro.window-meter",
   "name": "Window Meter",
   "version": "1.2.0",
-  "description": "Monitor CPU, memory and processes for the focused Hyprland window from a live panel with a Serpantinum bar toggle.",
+  "description": "Monitor CPU, memory and process count for the focused Hyprland window in a themed, resizable panel.",
   "api": 1,
   "authors": [
     "Dantyro"
@@ -14,6 +14,7 @@
     "system",
     "monitor"
   ],
+  "i18n": "i18n",
   "contributes": {
     "windows": [
       {
@@ -28,8 +29,7 @@
         "icon": "󰍛",
         "face": "BarMeter.qml"
       }
-    ],
-    "settings": "PluginSettings.qml"
+    ]
   },
   "permissions": [
     "exec"

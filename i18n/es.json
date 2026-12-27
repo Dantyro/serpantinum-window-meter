@@ -1,0 +1,10 @@
+{
+  "title": "Medidor de ventana",
+  "barTooltip": "Medidor de ventana · clic para abrir o cerrar",
+  "helperError": "No se pudo ejecutar el monitor de Python.",
+  "unavailable": "Ventana no disponible",
+  "loading": "Midiendo…",
+  "cpu": "CPU",
+  "ram": "RAM",
+  "processes": "Procesos"
+}
