@@ -78,6 +78,13 @@ def toggle():
         fcntl.flock(lock, fcntl.LOCK_EX)
         opening = not MARKER.exists()
         if opening:
+            # Register a named runtime layer rule so blur works without editing each user's config.
+            subprocess.run([
+                "hyprctl", "eval",
+                'hl.layer_rule({ name = "dantyro.window-meter.blur", '
+                'match = { namespace = "^serpantinum-plugin-dantyro[.]window-meter$" }, '
+                'blur = true, ignore_alpha = 0.01 })'
+            ], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             token = uuid.uuid4().hex
             MARKER.write_text(token)
             write_state({"loading": True})

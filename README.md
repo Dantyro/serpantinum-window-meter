@@ -18,7 +18,7 @@ serpantinum plugin install Dantyro/serpantinum-window-meter
 
 ## Bar button
 
-After installing, open **Settings → Bar → General** and add **Window Meter** to the bar. Click its icon to open or close the panel.
+After installing, approve the plugin's **Run programs** (`exec`) permission so its helper can start sampling. Open **Settings → Bar → General** and add **Window Meter** to the bar. Click its icon to start or stop measurement and open or close the panel. On Hyprland, the helper registers the panel blur rule when it opens.
 
 ## Optional Super + I shortcut
 

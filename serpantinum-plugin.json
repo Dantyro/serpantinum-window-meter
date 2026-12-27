@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "dantyro.window-meter",
   "name": "Window Meter",
-  "version": "1.1.0",
-  "description": "Monitor CPU, memory and processes for the focused Hyprland window from a draggable panel or a Serpantinum bar button.",
+  "version": "1.2.0",
+  "description": "Monitor CPU, memory and processes for the focused Hyprland window from a live panel with a Serpantinum bar toggle.",
   "api": 1,
   "authors": [
     "Dantyro"
@@ -30,5 +30,8 @@
       }
     ],
     "settings": "PluginSettings.qml"
-  }
+  },
+  "permissions": [
+    "exec"
+  ]
 }
