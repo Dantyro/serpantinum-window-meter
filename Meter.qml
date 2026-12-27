@@ -25,26 +25,8 @@ PluginWindow {
     property int previousPid: 0
     property bool sampleBusy: false
     property bool helperFailureNotified: false
-    property bool geometryWasClamped: false
 
     function t(key, fallback) { return plugin.t(key, fallback); }
-
-    function clampPanel() {
-        if (root.width <= 0 || root.height <= 0 || panel.width <= 0 || panel.height <= 0) return;
-        var oldX = root.panelX;
-        var oldY = root.panelY;
-        var oldZoom = root.zoom;
-        var margin = plugin.s(8);
-        var topMargin = margin;
-        var maxZoom = Math.min(1.6,
-            (root.width - 2 * margin) / panel.width,
-            (root.height - topMargin - margin) / panel.height);
-        root.zoom = Math.max(0.7, Math.min(root.zoom, maxZoom));
-        root.panelX = Math.max(margin, Math.min(root.width - panel.width * root.zoom - margin, root.panelX));
-        root.panelY = Math.max(topMargin, Math.min(root.height - panel.height * root.zoom - margin, root.panelY));
-        if (oldX !== root.panelX || oldY !== root.panelY || oldZoom !== root.zoom)
-            root.geometryWasClamped = true;
-    }
 
     function saveGeometry() {
         plugin.setSetting("zoom", root.zoom);
@@ -117,7 +99,7 @@ PluginWindow {
             root.previousPid = 0;
             root.history = [];
             if (!root.helperFailureNotified) {
-                plugin.notify(root.t("permissionError", "Allow Window Meter to run programs in plugin permissions."));
+                plugin.notify(root.t("permissionError", "Allow running programs"));
                 root.helperFailureNotified = true;
             }
         }
@@ -125,15 +107,8 @@ PluginWindow {
 
     property var history: []
 
-    Component.onCompleted: {
-        clampPanel();
-        if (geometryWasClamped) saveGeometry();
-        collectSample();
-    }
+    Component.onCompleted: collectSample()
     Component.onDestruction: sampleTimer.stop()
-    onWidthChanged: clampPanel()
-    onHeightChanged: clampPanel()
-    onZoomChanged: clampPanel()
 
     Timer {
         id: sampleTimer
@@ -145,8 +120,8 @@ PluginWindow {
 
     Item {
         id: panel
-        x: root.panelX
-        y: root.panelY
+        x: Math.max(plugin.s(8), Math.min(root.width - width * scale - plugin.s(8), root.panelX))
+        y: Math.max(plugin.s(8), Math.min(root.height - height * scale - plugin.s(8), root.panelY))
         width: plugin.s(340)
         height: plugin.s(226)
         scale: root.zoom
@@ -175,6 +150,8 @@ PluginWindow {
                     property real grabX
                     property real grabY
                     onPressed: function(mouse) {
+                        root.panelX = panel.x;
+                        root.panelY = panel.y;
                         grabX = mouse.x;
                         grabY = mouse.y;
                     }
@@ -222,7 +199,7 @@ PluginWindow {
                 id: windowName
                 width: parent.width
                 height: plugin.s(18)
-                text: root.reading.permissionError ? root.t("permissionError", "Allow Window Meter to run programs in plugin permissions.") :
+                text: root.reading.permissionError ? root.t("permissionError", "Allow running programs") :
                       (root.reading.helperError ? root.t("unavailable", "Window unavailable") :
                       (root.reading.noWindow ? root.t("noWindow", "No focused window") :
                       (root.reading.name || root.t("loading", "Measuring…"))))
@@ -265,7 +242,7 @@ PluginWindow {
 
             Item {
                 id: chart
-                width: parent.width
+                width: parent.width - grip.width - plugin.s(4)
                 height: Math.max(plugin.s(43), parent.height - header.height - windowName.height - metrics.height - 3 * parent.spacing)
                 readonly property real scaleMax: {
                     var peak = 100;
