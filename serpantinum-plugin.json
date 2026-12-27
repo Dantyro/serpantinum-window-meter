@@ -26,7 +26,7 @@
       {
         "id": "meter",
         "name": "Window Meter",
-        "icon": "󰖯",
+        "icon": "󰍛",
         "face": "BarMeter.qml"
       }
     ]

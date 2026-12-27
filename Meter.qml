@@ -145,7 +145,7 @@ PluginWindow {
                 PluginText {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "󰖯  " + root.t("title", "Window Meter")
+                    text: "󰍛  " + root.t("title", "Window Meter")
                     font.pixelSize: plugin.s(16)
                     font.bold: true
                 }

@@ -10,7 +10,7 @@ BarFace {
     })
 
     PluginIcon {
-        text: "󰖯"
+        text: "󰍛"
         font.pixelSize: root.s(15)
     }
 }
