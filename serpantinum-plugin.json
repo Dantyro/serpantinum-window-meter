@@ -2,14 +2,33 @@
   "schema": 1,
   "id": "dantyro.window-meter",
   "name": "Window Meter",
-  "version": "1.0.0",
-  "description": "Shows CPU and memory usage for the focused Hyprland window.",
+  "version": "1.1.0",
+  "description": "Monitor CPU, memory and processes for the focused Hyprland window from a draggable panel or a Serpantinum bar button.",
   "api": 1,
-  "authors": ["Dantyro"],
+  "authors": [
+    "Dantyro"
+  ],
   "license": "MIT",
   "serpantinum": ">=2.8.0",
-  "tags": ["system", "monitor"],
+  "tags": [
+    "system",
+    "monitor"
+  ],
   "contributes": {
-    "windows": [{"id": "meter", "file": "Meter.qml"}]
+    "windows": [
+      {
+        "id": "meter",
+        "file": "Meter.qml"
+      }
+    ],
+    "barModules": [
+      {
+        "id": "meter",
+        "name": "Window Meter",
+        "icon": "󰍛",
+        "face": "BarMeter.qml"
+      }
+    ],
+    "settings": "PluginSettings.qml"
   }
 }

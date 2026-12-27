@@ -1,28 +1,28 @@
 # Window Meter
 
-A Serpantinum window that shows CPU, RAM and process count for the Hyprland window focused when the meter is opened. Press the shortcut again to close it. The panel sits at the upper left.
+Window Meter shows CPU usage, resident memory and process count for the focused Hyprland window and its child processes. Its themed, draggable and resizable panel includes a live CPU graph. It can be opened from a button in the Serpantinum bar or with an optional Hyprland shortcut.
 
 ## Install
 
-After the plugin is approved and listed in the marketplace, install it with:
+After approval in the Serpantinum marketplace:
 
 ~~~sh
 serpantinum plugin install dantyro.window-meter
 ~~~
 
-While it is pending review, it can be installed directly from GitHub:
+While the review is pending, install the public GitHub repository directly:
 
 ~~~sh
 serpantinum plugin install Dantyro/serpantinum-window-meter
 ~~~
 
-## Requirements
+## Bar button
 
-Linux, Hyprland (`hyprctl`), Python 3 and Serpantinum 2.8 or newer. The helper samples the window's PID and its descendants from /proc. CPU is expressed as a percentage of one core and may exceed 100%. RAM is summed RSS, so shared pages may be counted more than once. GPU usage is not reported.
+After installing, open **Settings → Bar → General** and add **Window Meter** to the bar. Click its icon to open or close the panel.
 
-## Shortcut
+## Optional Super + I shortcut
 
-The recommended shortcut is `Super + I`. After installing the plugin, use the command for your shell. Both add the binding once and reload Hyprland.
+Serpantinum's plugin API does not currently register global Hyprland shortcuts from plugin settings. The bar button works without any extra setup. To add the recommended `Super + I` shortcut, run the matching command below. It creates the bindings file and directory if needed, avoids adding a duplicate, and reloads Hyprland.
 
 ### Bash, Zsh, or POSIX sh
 
@@ -31,7 +31,7 @@ BIND_FILE="$HOME/.config/hypr/custom/binds-user.lua"
 mkdir -p "$(dirname "$BIND_FILE")"
 touch "$BIND_FILE"
 if ! grep -qF 'description = "Window Meter"' "$BIND_FILE"; then
-  printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$BIND_FILE"
+  printf '\\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\\n' "$HOME" >> "$BIND_FILE"
 fi
 hyprctl reload
 ~~~
@@ -43,13 +43,22 @@ set bind_file "$HOME/.config/hypr/custom/binds-user.lua"
 mkdir -p (dirname "$bind_file")
 touch "$bind_file"
 if not grep -qF 'description = "Window Meter"' "$bind_file"
-    printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$bind_file"
+    printf '\\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\\n' "$HOME" >> "$bind_file"
 end
 hyprctl reload
 ~~~
 
-If your Hyprland setup uses another Lua bindings file, add the generated `hl.bind(...)` line there instead. Pressing `Super + I` again closes the panel. The helper stops sampling and keeps its data in the user runtime directory.
+If your Hyprland setup uses a different Lua bindings file, add the same `hl.bind(...)` line to the file your config loads.
+
+## Requirements and measurement notes
+
+Linux, Hyprland, Python 3 and Serpantinum 2.8 or newer. The helper uses `hyprctl` to find the focused window and reads process data from `/proc`.
+
+- CPU is a percentage of one core, so it can exceed 100%.
+- RAM is summed RSS in MiB. Shared pages may be counted more than once.
+- Process count includes the window PID and its descendants.
+- GPU usage is not reported.
 
 ## Local development
 
-For a local checkout, link this directory with `serpantinum plugin link .` and bind `Super + I` to `python3 /absolute/path/to/monitor.py` in your Hyprland configuration.
+Link this folder with `serpantinum plugin link .`. To use a custom shortcut, bind it to `python3 /absolute/path/to/monitor.py` in your Hyprland configuration.
