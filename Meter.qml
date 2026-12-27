@@ -106,9 +106,7 @@ PluginWindow {
 
         PluginCard {
             anchors.fill: parent
-            baseColor: Qt.alpha(plugin.theme.base, plugin.theme.elementOpacity)
-            border.width: 1
-            border.color: plugin.theme.surface1
+            baseColor: plugin.theme.base
         }
 
         Column {
@@ -272,13 +270,5 @@ PluginWindow {
             }
         }
 
-        Rectangle {
-            anchors.fill: parent
-            visible: resizeMouse.pressed
-            color: "transparent"
-            radius: plugin.theme.borderRadius
-            border.width: 2
-            border.color: plugin.theme.mauve
-        }
     }
 }
