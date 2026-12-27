@@ -22,13 +22,25 @@ Linux, Hyprland (`hyprctl`), Python 3 and Serpantinum 2.8 or newer. The helper s
 
 ## Shortcut
 
-The recommended shortcut is `Super + I`. After installing the plugin, run this in a terminal to add the binding to Serpantinum's `binds-user.lua` and reload Hyprland:
+The recommended shortcut is `Super + I`. After installing the plugin, use the command for your shell. Both add the binding once and reload Hyprland.
+
+### Bash, Zsh, or POSIX sh
 
 ~~~sh
 BIND_FILE="$HOME/.config/hypr/custom/binds-user.lua"
 if ! grep -qF 'description = "Window Meter"' "$BIND_FILE"; then
   printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$BIND_FILE"
 fi
+hyprctl reload
+~~~
+
+### Fish
+
+~~~fish
+set bind_file "$HOME/.config/hypr/custom/binds-user.lua"
+if not grep -qF 'description = "Window Meter"' "$bind_file"
+    printf '\nhl.bind("SUPER + I", hl.dsp.exec_cmd("python3 %s/.local/share/serpantinum/plugins/dantyro.window-meter/monitor.py"), { description = "Window Meter" })\n' "$HOME" >> "$bind_file"
+end
 hyprctl reload
 ~~~
 
